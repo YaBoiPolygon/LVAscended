@@ -1,9 +1,9 @@
-
+import { useState } from "react";
 import { useAuthStore } from "../store/authStore";
 import { User } from "../types";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import { UserPlus, UserMinus, UserCheck, Award, User as UserIcon } from "lucide-react";
+import { UserPlus, UserCheck, Award, User as UserIcon } from "lucide-react";
+import UserProfileDialog from "./UserProfileDialog";
 
 interface LeaderboardCardProps {
   users: User[];
@@ -12,15 +12,15 @@ interface LeaderboardCardProps {
   showAddFriend?: boolean;
 }
 
-const LeaderboardCard = ({ 
-  users, 
-  title, 
+const LeaderboardCard = ({
+  users,
+  title,
   maxUsers = 10,
-  showAddFriend = true 
+  showAddFriend = true,
 }: LeaderboardCardProps) => {
   const { user, addFriend, removeFriend } = useAuthStore();
-  
-  // Sort users by level (highest first)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
   const sortedUsers = [...users]
     .sort((a, b) => b.level - a.level)
     .slice(0, maxUsers);
@@ -37,73 +37,90 @@ const LeaderboardCard = ({
   };
 
   return (
-    <div className="bg-card glass rounded-xl p-6 shadow-lg">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold flex items-center">
-          <Award className="mr-2 text-primary" />
-          {title}
-        </h3>
-      </div>
-      
-      <div className="space-y-4">
-        {sortedUsers.length > 0 ? (
-          sortedUsers.map((leaderboardUser, index) => (
-            <div 
-              key={leaderboardUser.id}
-              className={`flex items-center p-3 rounded-lg ${
-                isCurrentUser(leaderboardUser.id) 
-                  ? "bg-primary/20 border border-primary/30" 
-                  : "hover:bg-white/5"
-              }`}
-            >
-              <div className="flex-shrink-0 w-8 text-center font-bold text-lg text-muted-foreground">
-                {index + 1}
-              </div>
-              
-              <div className="flex-shrink-0 h-10 w-10 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
-                {leaderboardUser.profileImage ? (
-                  <img 
-                    src={leaderboardUser.profileImage} 
-                    alt={leaderboardUser.username} 
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <UserIcon className="h-6 w-6 text-muted-foreground" />
+    <>
+      <div className="bg-card glass rounded-xl p-6 shadow-lg">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold flex items-center">
+            <Award className="mr-2 text-primary" />
+            {title}
+          </h3>
+        </div>
+
+        <div className="space-y-3">
+          {sortedUsers.length > 0 ? (
+            sortedUsers.map((leaderboardUser, index) => (
+              <div
+                key={leaderboardUser.id}
+                className={`flex items-center p-3 rounded-lg transition-colors ${
+                  isCurrentUser(leaderboardUser.id)
+                    ? "bg-primary/20 border border-primary/30"
+                    : "hover:bg-white/5"
+                }`}
+              >
+                <div className="flex-shrink-0 w-8 text-center font-bold text-lg text-muted-foreground">
+                  {index + 1}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedUser(leaderboardUser)}
+                  className="flex items-center flex-grow min-w-0 text-left group"
+                >
+                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
+                    {leaderboardUser.profileImage ? (
+                      <img
+                        src={leaderboardUser.profileImage}
+                        alt={leaderboardUser.username}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <UserIcon className="h-6 w-6 text-muted-foreground" />
+                    )}
+                  </div>
+
+                  <div className="ml-3 flex-grow min-w-0">
+                    <p className="font-medium truncate group-hover:underline">
+                      {leaderboardUser.displayName || leaderboardUser.username}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Level {leaderboardUser.level}
+                    </p>
+                  </div>
+                </button>
+
+                {showAddFriend && !isCurrentUser(leaderboardUser.id) && (
+                  <Button
+                    onClick={() => handleFriendAction(leaderboardUser.id)}
+                    variant="ghost"
+                    size="sm"
+                    className="ml-2"
+                    aria-label={isFriend(leaderboardUser.id) ? "Remove friend" : "Add friend"}
+                  >
+                    {isFriend(leaderboardUser.id) ? (
+                      <UserCheck className="h-4 w-4 text-accent" />
+                    ) : (
+                      <UserPlus className="h-4 w-4" />
+                    )}
+                  </Button>
                 )}
               </div>
-              
-              <div className="ml-3 flex-grow">
-                <Link to={`/profile/${leaderboardUser.id}`} className="font-medium hover:underline">
-                  {leaderboardUser.displayName || leaderboardUser.username}
-                </Link>
-                <p className="text-xs text-muted-foreground">
-                  Level {leaderboardUser.level}
-                </p>
-              </div>
-              
-              {showAddFriend && !isCurrentUser(leaderboardUser.id) && (
-                <Button
-                  onClick={() => handleFriendAction(leaderboardUser.id)}
-                  variant="ghost"
-                  size="sm"
-                  className="ml-2"
-                >
-                  {isFriend(leaderboardUser.id) ? (
-                    <UserCheck className="h-4 w-4 text-accent" />
-                  ) : (
-                    <UserPlus className="h-4 w-4" />
-                  )}
-                </Button>
-              )}
+            ))
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              <p>No users found</p>
             </div>
-          ))
-        ) : (
-          <div className="text-center py-8 text-muted-foreground">
-            <p>No users found</p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+
+      <UserProfileDialog
+        profileUser={selectedUser}
+        open={Boolean(selectedUser)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedUser(null);
+        }}
+      />
+    </>
   );
 };
 

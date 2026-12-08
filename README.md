@@ -1,73 +1,53 @@
-# Welcome to your Lovable project
+# LVAscended (LevelAtop)
 
-## Project info
+**LVAscended (LevelAtop)** is a personal growth RPG web application that turns real-world study sessions, workouts, creative problem-solving, and wellness habits into measurable XP, attribute levels, and visual analytics.
 
-**URL**: https://lovable.dev/projects/72c7d00d-4f39-4589-947e-d61fd2859e09
+## Core Attributes & Sub-Attributes
 
-## How can I edit this code?
+Progress is tracked across four core attributes (17 specialized sub-attributes total), with overall character level derived from your balanced attribute growth:
 
-There are several ways of editing your application.
+- **Knowledge** — *Academic*, *Practical*, *World*
+- **Intelligence** — *Creativity*, *Social*, *Analytical*, *Foresight*, *Influence*
+- **Strength** — *Power*, *Endurance*, *Agility*, *Durability*
+- **Health** — *Physical*, *Mental*, *Nutrition*, *Sleep*, *Balance*
 
-**Use Lovable**
+## Key Features
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/72c7d00d-4f39-4589-947e-d61fd2859e09) and start prompting.
+- **Instant Live Demo Mode**: Click **Try Live Demo** on the landing or sign-in page to explore immediately as *Demo Explorer* with pre-populated attribute levels, community leaderboard peers, and a 7-day activity history.
+- **Initial Baseline Assessment**: 12-question onboarding quiz across all four attributes with Back/Skip support to calibrate starting levels.
+- **Focus Study Timer**: Configurable 5–60 minute Pomodoro-style study timer (`StudyTimer`) that awards Knowledge XP (`2 XP/min`) and records session descriptions into your activity log.
+- **Multi-Attribute Activity Logger**: Log Knowledge, Intelligence, Strength, or Health activities with category selection, notes, and 1–10 effort scaling (`10–100 XP`).
+- **Radar & Recharts Analytics**: Interactive `@nivo/radar` attribute balance visualization paired with `recharts` 7-day XP velocity and attribute-level bar charts, plus a filterable Activity History feed.
+- **Social Leaderboards & Profile Inspector**: Global, Friends, and per-attribute leaderboards with user search, friend toggling, and interactive profile dialogs showing peer radar charts and encouragement messaging.
+- **Local Persistence & Hash Routing**: Zustand `persist` storage (`level-atop-storage`) and `HashRouter` support for reliable static hosting on GitHub Pages.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech Stack
 
-**Use your preferred IDE**
+- **Framework**: React 18, TypeScript, Vite (`@vitejs/plugin-react-swc`)
+- **Styling & UI**: Tailwind CSS, shadcn/ui (Radix UI primitives), Lucide icons
+- **State Management**: Zustand (`persist` middleware)
+- **Data Visualization**: Nivo Radar (`@nivo/radar`) & Recharts (`recharts`)
+- **Routing**: React Router DOM (`HashRouter`)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Local Development & Build
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+# Install dependencies
+npm install
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start local dev server (http://localhost:8080)
 npm run dev
+
+# Type-check
+npx tsc --noEmit
+
+# Lint
+npm run lint
+
+# Production build (outputs to dist/)
+npm run build
 ```
 
-**Edit a file directly in GitHub**
+## Deployment
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/72c7d00d-4f39-4589-947e-d61fd2859e09) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Configured for GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on push to `main` (Node 20, `npm ci`, `npm run build`, uploading `dist/`).

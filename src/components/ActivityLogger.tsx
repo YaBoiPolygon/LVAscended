@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,30 +19,38 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
   const [description, setDescription] = useState("");
   const [effort, setEffort] = useState(5);
   const [subAttributeName, setSubAttributeName] = useState<string>("");
-  
-  // Get the attribute and its sub-attributes
+
   const attribute = user?.attributes.find((attr) => attr.type === attributeType);
-  const subAttributes = attribute?.subAttributes || [];
-  
-  // Get color based on attribute type
+  const subAttributes = useMemo(() => attribute?.subAttributes || [], [attribute]);
+
+  useEffect(() => {
+    if (subAttributes.length > 0 && !subAttributes.some((s) => s.name === subAttributeName)) {
+      setSubAttributeName(subAttributes[0].name);
+    }
+  }, [attributeType, subAttributes, subAttributeName]);
+
   const getAttributeColor = () => {
     switch (attributeType) {
-      case "knowledge": return "text-knowledge";
-      case "intelligence": return "text-intelligence";
-      case "strength": return "text-strength";
-      case "health": return "text-health";
-      default: return "text-primary";
+      case "knowledge":
+        return "text-knowledge";
+      case "intelligence":
+        return "text-intelligence";
+      case "strength":
+        return "text-strength";
+      case "health":
+        return "text-health";
+      default:
+        return "text-primary";
     }
   };
-  
-  // Get attribute display name
+
   const getAttributeName = () => {
     return attribute?.name || attributeType.charAt(0).toUpperCase() + attributeType.slice(1);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!activity.trim()) {
       toast({
         title: "Error",
@@ -52,7 +59,7 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
       });
       return;
     }
-    
+
     if (!subAttributeName) {
       toast({
         title: "Error",
@@ -61,20 +68,19 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
       });
       return;
     }
-    
-    // Calculate XP based on effort level (1-10 scale)
+
     const xpGained = effort * 10;
-    
-    // Add XP to the selected attribute and sub-attribute
-    addXp(attributeType, subAttributeName, xpGained);
-    
-    // Show success toast
+    const activityDescription = description.trim()
+      ? `${activity.trim()} — ${description.trim()}`
+      : activity.trim();
+
+    addXp(attributeType, subAttributeName, xpGained, activityDescription);
+
     toast({
       title: "Activity Logged!",
-      description: `You gained ${xpGained} XP in ${subAttributeName} ${attributeType}`,
+      description: `You gained ${xpGained} XP in ${subAttributeName} ${attributeType}.`,
     });
-    
-    // Reset form
+
     setActivity("");
     setDescription("");
     setEffort(5);
@@ -85,26 +91,23 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
       <h3 className={`text-xl font-bold ${getAttributeColor()} mb-4`}>
         Log {getAttributeName()} Activity
       </h3>
-      
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="activity">Activity Name</Label>
+          <Label htmlFor={`activity-${attributeType}`}>Activity Name</Label>
           <Input
-            id="activity"
+            id={`activity-${attributeType}`}
             value={activity}
             onChange={(e) => setActivity(e.target.value)}
             placeholder={`What ${attributeType} activity did you do?`}
             className="mt-1"
           />
         </div>
-        
+
         <div>
-          <Label htmlFor="subAttribute">Category</Label>
-          <Select
-            value={subAttributeName}
-            onValueChange={setSubAttributeName}
-          >
-            <SelectTrigger className="mt-1">
+          <Label htmlFor={`subAttribute-${attributeType}`}>Category</Label>
+          <Select value={subAttributeName} onValueChange={setSubAttributeName}>
+            <SelectTrigger id={`subAttribute-${attributeType}`} className="mt-1">
               <SelectValue placeholder={`Select ${attributeType} type`} />
             </SelectTrigger>
             <SelectContent>
@@ -116,11 +119,11 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
             </SelectContent>
           </Select>
         </div>
-        
+
         <div>
-          <Label htmlFor="description">Description (Optional)</Label>
+          <Label htmlFor={`description-${attributeType}`}>Description (Optional)</Label>
           <Textarea
-            id="description"
+            id={`description-${attributeType}`}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe your activity"
@@ -128,14 +131,14 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
             rows={3}
           />
         </div>
-        
+
         <div>
           <div className="flex justify-between mb-2">
-            <Label htmlFor="effort">Effort/Intensity Level</Label>
+            <Label htmlFor={`effort-${attributeType}`}>Effort/Intensity Level</Label>
             <span className="text-md font-semibold">{effort}/10</span>
           </div>
           <Slider
-            id="effort"
+            id={`effort-${attributeType}`}
             min={1}
             max={10}
             step={1}
@@ -149,12 +152,14 @@ const ActivityLogger = ({ attributeType }: ActivityLoggerProps) => {
             <span>Challenging</span>
           </div>
         </div>
-        
+
         <div className="text-center text-sm text-muted-foreground mb-4">
           <p>This activity will award you {effort * 10} XP</p>
         </div>
-        
-        <Button type="submit" className="w-full">Log Activity</Button>
+
+        <Button type="submit" className="w-full">
+          Log Activity
+        </Button>
       </form>
     </div>
   );

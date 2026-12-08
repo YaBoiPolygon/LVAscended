@@ -1,4 +1,3 @@
-
 import { ResponsiveRadar } from "@nivo/radar";
 import { Attribute } from "../types";
 
@@ -8,26 +7,25 @@ interface RadarChartProps {
 }
 
 export const RadarChart = ({ attributes, size = "md" }: RadarChartProps) => {
-  // Transform attributes data for the radar chart
   const chartData = attributes.map((attr) => ({
     attribute: attr.name,
     value: attr.level,
-    color: attr.color,
   }));
-  
-  // Define chart dimensions based on size prop
+
+  const maxValue = Math.max(10, ...attributes.map((attr) => attr.level));
+
   const getDimensions = () => {
     switch (size) {
       case "sm":
-        return { height: 150, marginTop: 30, marginRight: 40, marginBottom: 30, marginLeft: 40 };
+        return { height: 180, marginTop: 32, marginRight: 52, marginBottom: 32, marginLeft: 52 };
       case "lg":
-        return { height: 400, marginTop: 50, marginRight: 80, marginBottom: 50, marginLeft: 80 };
+        return { height: 320, marginTop: 44, marginRight: 76, marginBottom: 44, marginLeft: 76 };
       case "md":
       default:
-        return { height: 250, marginTop: 40, marginRight: 60, marginBottom: 40, marginLeft: 60 };
+        return { height: 250, marginTop: 38, marginRight: 64, marginBottom: 38, marginLeft: 64 };
     }
   };
-  
+
   const { height, marginTop, marginRight, marginBottom, marginLeft } = getDimensions();
 
   return (
@@ -36,54 +34,33 @@ export const RadarChart = ({ attributes, size = "md" }: RadarChartProps) => {
         data={chartData}
         keys={["value"]}
         indexBy="attribute"
-        maxValue={10}
+        maxValue={maxValue}
         margin={{ top: marginTop, right: marginRight, bottom: marginBottom, left: marginLeft }}
         borderWidth={2}
-        borderColor={{ from: "color", modifiers: [] }}
-        gridLabelOffset={15}
+        borderColor="#60A5FA"
+        gridLabelOffset={14}
         dotSize={8}
-        dotColor={{ theme: "background" }}
+        dotColor="#0F172A"
         dotBorderWidth={2}
-        dotBorderColor={{ from: "color" }}
+        dotBorderColor="#60A5FA"
         enableDotLabel={false}
-        colors={attributes.map((attr) => attr.color)}
-        fillOpacity={0.25}
-        blendMode="multiply"
+        colors={["#3B82F6"]}
+        fillOpacity={0.32}
+        blendMode="normal"
         motionConfig="gentle"
         gridShape="circular"
         gridLevels={5}
-        legends={[
-          {
-            anchor: 'top-left',
-            direction: 'column',
-            translateX: -50,
-            translateY: -40,
-            itemWidth: 80,
-            itemHeight: 20,
-            itemTextColor: '#ffffff',
-            symbolSize: 12,
-            symbolShape: 'circle',
-            effects: [
-              {
-                on: 'hover',
-                style: {
-                  itemTextColor: '#ffffff',
-                  itemBackground: 'rgba(0, 0, 0, .03)',
-                }
-              }
-            ]
-          }
-        ]}
         gridLabel={(node) => {
+          const matchedAttr = attributes.find((attr) => attr.name === node.id);
           return (
             <g transform={`translate(${node.x}, ${node.y})`}>
               <text
                 textAnchor="middle"
                 dominantBaseline="central"
                 style={{
-                  fontSize: 12,
-                  fontWeight: 'bold',
-                  fill: attributes.find(attr => attr.name === node.id)?.color || '#ffffff'
+                  fontSize: size === "sm" ? 10 : 12,
+                  fontWeight: 600,
+                  fill: matchedAttr?.color || "#ffffff",
                 }}
               >
                 {node.id}
@@ -96,6 +73,15 @@ export const RadarChart = ({ attributes, size = "md" }: RadarChartProps) => {
             fill: "#FFFFFF",
             fontSize: 12,
           },
+          tooltip: {
+            container: {
+              background: "#18181b",
+              color: "#fafafa",
+              fontSize: 12,
+              borderRadius: "6px",
+              border: "1px solid rgba(255,255,255,0.12)",
+            },
+          },
           axis: {
             domain: {
               line: {
@@ -106,9 +92,9 @@ export const RadarChart = ({ attributes, size = "md" }: RadarChartProps) => {
           },
           grid: {
             line: {
-              stroke: "#555555",
+              stroke: "#4b5563",
               strokeWidth: 1,
-              strokeDasharray: "6 4",
+              strokeDasharray: "4 4",
             },
           },
         }}

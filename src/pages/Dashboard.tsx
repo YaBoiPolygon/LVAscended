@@ -51,9 +51,9 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - User Level & Stats */}
-          <div className="md:col-span-1 space-y-6">
+          <div className="lg:col-span-1 space-y-6">
             <Card className="glass shadow-lg">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Your Level</CardTitle>
@@ -100,13 +100,13 @@ const Dashboard = () => {
           </div>
           
           {/* Middle Column - Attribute Chart */}
-          <div className="md:col-span-1">
+          <div className="lg:col-span-1">
             <Card className="glass shadow-lg h-full">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Attribute Balance</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex justify-center items-center h-64">
+                <div className="flex justify-center items-center min-h-[20rem]">
                   <RadarChart attributes={user.attributes} size="lg" />
                 </div>
               </CardContent>
@@ -114,7 +114,7 @@ const Dashboard = () => {
           </div>
           
           {/* Right Column - Attributes */}
-          <div className="md:col-span-1 space-y-6">
+          <div className="lg:col-span-1 space-y-6">
             <Card className="glass shadow-lg">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center">
@@ -156,7 +156,7 @@ const Dashboard = () => {
                           style={{ 
                             backgroundColor: attr.color + "20",
                             "--progress-background": attr.color
-                          } as any}
+                          } as React.CSSProperties}
                         />
                         <span className="text-xs w-16 text-right">
                           {attr.xpCurrent}/{attr.xpRequired} XP
